@@ -159,12 +159,12 @@ const loader=(r,d,k)=>u.L.push([d,String(r[0]),r[1]||1,z(r[2]),String(r[3]),z(r[
 if(u.old){rows('PR_D_Dasboard',1).forEach(r=>{const d=toDate(r[0]);if(d)[4,5,6,7,14,15,18,19,22,23,24,25,26,27,28,29,30,31,32,33,34,35].forEach((c,i)=>set(d,i,+toNum(r[c])||0))});
 rows('HAULING',7).forEach(r=>{const d=toDate(r[1]);if(d&&u.D[d])[2,3,4].forEach((c,i)=>set(d,22+i,z(r[c])))});
 rows('REMARK',8).forEach(r=>{const d=toDate(r[1]),t=r.slice(2,9).map(v=>v==='-'?'':String(v));while(t.length<7)t.push('');if(d&&t.some(x=>x))u.R[d]=t});
-rows('Data Input',3).forEach(r=>{const d=toDate(r[0]);if(d&&r[1]!=='')loader([r[1],r[2],r[3],r[4],r[5],r[6],r[15],r[7],r[8]],d,upk)});
+if(wb.Sheets['Data Input']){const a=parseAlat({Sheets:{'Data Input':wb.Sheets['Data Input']}},upk);u.L=a.L;u.bad+=a.bad}
 rows('BA',4).slice(0,12).forEach(r=>{const d=toDate(r[1]);if(d&&(r[2]||r[3]))u.J[d.slice(0,7)]=[r[2],r[3],r[8],r[9]].map(z)})}
 else{if(!wb.Sheets.HARIAN)throw Error('Format tidak dikenali. Gunakan template atau file Daily Production Report');
 const H=rows('HARIAN',0);if(String(H[0].slice(0,hcols().length))!==String(hcols()))throw Error('Judul kolom berbeda, unduh template baru');
 H.slice(1).forEach(r=>{const v=r.slice(1,hcols().length).map(num);if(v.every(x=>x===null))return;const d=toDate(r[0]);if(!d)return u.bad++;CS.forEach((i,c)=>{const a=v[c],b=v[c+5];if(a===null&&b===null)return;const h=u.HK[d]||(u.HK[d]=[{},{}]);h[0][i]=a||0;h[1][i]=b||0;set(d,i,(a||0)+(b||0))});TOT.forEach((i,c)=>{if(v[10+c]!==null)set(d,i,v[10+c])})});
-rows('ALAT',1).forEach(r=>{if(r.slice(0,9).every(x=>x===''))return;const d=toDate(r[0]),t=String(r[1]).trim().toLowerCase(),k=KN().findIndex((n,i)=>n.toLowerCase()==t||t==String(i+1));if(!d||k<0||r[2]===''||!(toNum(r[7])>=0))return u.bad++;loader(r.slice(2,11),d,k)});
+if(wb.Sheets.ALAT){const a=parseAlat(wb,0);u.L=a.L;u.bad+=a.bad}
 rows('JOINT',1).forEach(r=>{const v=r.slice(1,9).map(num);if(v.every(x=>x===null))return;const d=toDate(r[0]);if(!d)return u.bad++;const n=[0,4].map(o=>[0,1,2,3].map(i=>v[o+i]||0));u.JK[d.slice(0,7)]=n;u.J[d.slice(0,7)]=jsum(n)})}
 return u}
 async function importUp(file){upd=null;upinfo='';if(!file)return;try{upk=+$('#upk').value;const u=parseUp(XLSX.read(await file.arrayBuffer())),ds=[...new Set([...Object.keys(u.D),...u.L.map(r=>r[0])])].sort(),nj=Object.keys(u.J).length;if(!ds.length&&!nj)throw Error('Tidak ada data yang terbaca');upd=u;upinfo=(ds.length?ds.length+' hari ('+ds[0]+' s.d. '+ds.at(-1)+'), ':'')+u.L.length+' baris alat, '+nj+' bulan joint survey'+(u.bad?', '+u.bad+' isian tidak valid dilewati':'')+'. Data pada tanggal yang sama akan diganti.'}catch(e){upinfo='Gagal membaca file: '+e.message}render()}
